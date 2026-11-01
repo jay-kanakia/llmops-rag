@@ -13,7 +13,7 @@ chunk_overlap = app_config.chunk_overlap
 
 logger.info(f"Chunk Size: {chunk_size}")
 logger.info(f"Chunk Overlap: {chunk_overlap}")
-logger.info(f"Embedding Dimensions: {app_config.embedding_dimensions}")
+logger.info(f"Embedding Dimensions: {app_config.embedder_dimensions}")
 
 embedder = OpenAIEmbeddings(model=app_config.embedder_model,
                             dimensions=app_config.embedder_dimensions)

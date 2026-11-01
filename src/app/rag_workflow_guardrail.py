@@ -205,7 +205,7 @@ graph_builder.add_node('soft_fallback_node',soft_fallback_node)
 graph_builder.add_edge(START,'input_guardrail_node')
 graph_builder.add_conditional_edges('input_guardrail_node',guardrail_router,
                                     {'ok':'retrieve','exception':'error_fallback_node','refrain':'soft_fallback_node'})
-graph_builder.add_edge('retrieve',retrieval_guardrail_node)
+graph_builder.add_edge('retrieve','retrieval_guardrail_node')
 graph_builder.add_conditional_edges('retrieval_guardrail_node',guardrail_router,
                                     {'ok':'augmentation','exception':'error_fallback_node','refrain':'soft_fallback_node'})
 graph_builder.add_edge('augmentation','generation')

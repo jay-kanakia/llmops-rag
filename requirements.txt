@@ -12,3 +12,4 @@ langfuse
 dagshub
 mlflow
 guardrails-ai
+fastapi

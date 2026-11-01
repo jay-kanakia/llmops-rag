@@ -105,7 +105,7 @@ gibberish = GibberishText(threshold=0.5, validation_method='sentence',on_fail='r
 pii_detection = GuardrailsPII(entities=PII_ENTITIES,on_fail='fix')
 on_topic = OnTopic(threshold=0.7,valid_topics=VALID_TOPICS,on_fail='exception')
 
-input_guard = AsyncGuard.use(
+input_guard = AsyncGuard().use(
     validators=[jail_break,gibberish,pii_detection,on_topic]
 )
 
@@ -117,7 +117,7 @@ async def validate_input(query:str)->ValidationOutcome:
 promt_idd = PromptInjectionDetector(llm_callable='gpt-3-turbo',on_fail='exception')
 redundant_sentence = RedundantSentences(on_fail='refrain')
 
-retrieval_guard = AsyncGuard.use(
+retrieval_guard = AsyncGuard().use(
             validators=[promt_idd,redundant_sentence]
 )
 
@@ -137,7 +137,7 @@ relevancy_evaluator = RelevancyEvaluator(llm_callable='gpt-3.5-turbo',on_fail='r
 reading_time = ReadingTime(reading_time=2,on_fail='noop')
 pro_embedder = ProvenanceEmbeddings(threshold=0.7,validation_method='sentence',on_fail='refrain')
 
-output_guard = AsyncGuard.use(
+output_guard = AsyncGuard().use(
             validators=[relevancy_evaluator,reading_time,pro_embedder]
 )
 
