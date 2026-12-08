@@ -55,14 +55,14 @@ jobs:
         run: uv run src/experiments/ci_rebuild_vector_store.py
 
       - name: Run exp pipeline
-        run: uv run python src/experiments/execute_exp_pipeline.py
+        run: uv run python -m src.experiments.execute_exp_pipeline
 
       - name: Show new challenger run
         if: success() 
         run: |
           echo "### New challenger run" >> "$GITHUB_STEP_SUMMARY"
           echo '```json' >> "$GITHUB_STEP_SUMMARY"
-          tail -n 6 historical_runs.json >> "$GITHUB_STEP_SUMMARY"
+          tail -n 6 historical_run.json >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
   regression-test:
@@ -95,7 +95,7 @@ jobs:
 
       - name: Reject challenger on regression failure.
         if: always() && steps.regression.outcome == 'failure'
-        run: uv run python src/experiments/reject_challenger.py
+        run: uv run python -m src.experiments.reject_challenger
 
   promotion-test:
     name: Promotion gate
@@ -130,7 +130,7 @@ jobs:
 
       - name: Reject challenger on promotion failure
         if: always() && steps.promotion.outcome == 'failure'
-        run: uv run python src/experiments/reject_challenger.py
+        run: uv run python -m src.experiments.reject_challenger
 
   promote:
     name: Promote challenger to champion
@@ -163,6 +163,6 @@ jobs:
         run: |
           echo '### Promotion result' >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
-          uv run python src/experiments/promote_challenger.py | tee -a "$GITHUB_STEP_SUMMARY"
+          uv run python -m src.experiments.promote_challenger | tee -a "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
       
