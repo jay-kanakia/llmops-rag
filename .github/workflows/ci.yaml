@@ -52,7 +52,7 @@ jobs:
         run: uv sync --frozen
 
       - name: Rebuild vector store against current params.yaml
-        run: uv run src/experiments/ci_rebuild_vector_store.py
+        run: uv run python -m src.experiments.ci_rebuild_vector_store
 
       - name: Run exp pipeline
         run: uv run python -m src.experiments.execute_exp_pipeline
