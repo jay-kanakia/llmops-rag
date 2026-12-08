@@ -4,7 +4,7 @@ rag_app:
   llm: "gpt-5-mini"
   embedder_model: "text-embedding-3-small"
   embedder_dimensions: 1024
-  chunk_size: 272
+  chunk_size: 269
   chunk_overlap: 23
   tokenizer_encoding: "o200k_base"
   collection_name: "rag_demo"
