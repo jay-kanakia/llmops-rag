@@ -3,15 +3,14 @@ from pathlib import Path
 import json
 import mlflow
 import dagshub
-from utils.mlflow_utils import get_metric_info, get_metrics_from_stage
+from utils.mlflow_utils import get_metrics_from_stage,get_run_by_stage,CHALLENGER,CHAMPION
 from typing import Literal
 
 ROOT_DIR = Path(__file__).parent.parent
 historical_runs_json_path = ROOT_DIR / "historical_run.json"
 threshold_values_path = ROOT_DIR / "threshold.json"
 
-TARGET_STAGE = "stagging"
-NOISE_MULTIPLIER = 6   
+NOISE_MULTIPLIER = 2   
 MIN_METRICS_TO_PASS = 4 
 
 # dagshub init
@@ -20,17 +19,8 @@ dagshub.init(repo_owner='jay-kanakia', repo_name='llmops-rag', mlflow=True)
 # set tracking uri
 mlflow.set_tracking_uri("https://dagshub.com/jay-kanakia/llmops-rag.mlflow/")
 
-
-def get_latest_runid(json_path: Path | str) -> str:
-    if isinstance(json_path, str):
-        json_path = Path(json_path)
-
-    if json_path.exists():
-        with open(json_path, "r") as file:
-            historical_runs = json.load(file)
-            latest_run_id = historical_runs[-1]["run_id"]
-
-            return latest_run_id
+# fetch the experiment id
+experiment_id = mlflow.get_experiment_by_name("rag_app").experiment_id
 
 
 def load_thresholds(thresholds_type: Literal["noise_threshold", "historical_threshold"], thresholds_path: Path | str) -> dict:
@@ -43,26 +33,20 @@ def load_thresholds(thresholds_type: Literal["noise_threshold", "historical_thre
             return thresholds
 
 
-# fetch the experiment id
-experiment_id = mlflow.get_experiment_by_name("rag_app").experiment_id
-
-latest_run_id = get_latest_runid(historical_runs_json_path)
-latest_metrics = get_metric_info(run_id=latest_run_id)
+latest_metrics = get_run_by_stage(experiment_id,stage_name=CHALLENGER).data.metrics
 
 noise_thresholds = load_thresholds(thresholds_type="noise_threshold",
                                    thresholds_path=threshold_values_path)
 
-staging_metrics = get_metrics_from_stage(tag_name=TARGET_STAGE,
-                                         experiment_id=experiment_id)
+champion_metrics = get_run_by_stage(experiment_id,stage_name=CHAMPION).data.metrics
 
-
-staging_metrics_names = list(staging_metrics.keys())
+champion_metrics_names = list(champion_metrics.keys())
 latest_metrics_names = list(latest_metrics.keys())
 
 
 def test_similar_metric_names():
-    assert staging_metrics_names == latest_metrics_names, "comparison metrics different, use same metrics for comparison only"
-    if not staging_metrics_names == latest_metrics_names:
+    assert champion_metrics_names == latest_metrics_names, "comparison metrics different, use same metrics for comparison only"
+    if not champion_metrics_names == latest_metrics_names:
         pytest.exit(reason="Comparison metrics are different")
 
 
@@ -72,7 +56,7 @@ def test_promotion_majority_vote():
     tolerance_breaches = []
 
     for metric in latest_metrics_names:
-        stage_value = staging_metrics[metric]
+        stage_value = champion_metrics[metric]
         latest_value = latest_metrics[metric]
         tolerance = NOISE_MULTIPLIER * noise_thresholds[metric]
         delta = latest_value - stage_value

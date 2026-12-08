@@ -15,7 +15,7 @@ from langfuse import get_client
 from src.data.generate_eval_datasets import generate_evaluation_dataset
 #from src.data.generate_goldens import generate_golden_dataset
 from src.evals.application_evals.evaluate_rag_app import evaluate_app
-from utils.mlflow_utils import log_run_info
+from utils.mlflow_utils import log_run_info,demote_stale_challengers
 
 load_dotenv()
 
@@ -123,6 +123,12 @@ if __name__ == "__main__":
     logger.addHandler(console_handler)
     #logger.addHandler(file_handler)
 
+    # pre-flight: this run becomes the new challenger, so clear the stage tag
+    # off any leftover challenger from a prior (failed or superseded) cycle.
+    experiment_id = mlflow.get_experiment_by_name("rag_app").experiment_id
+    demoted = demote_stale_challengers(experiment_id)
+    logger.info(f"Pre-flight: demoted {demoted} stale challenger run(s)")
+
     with mlflow.start_run() as run:
 
         # get all the params
@@ -184,6 +190,10 @@ if __name__ == "__main__":
 
         # set tag
         mlflow.set_tag(key="phase",value="historical_threshold")
+
+        # mark this run as the candidate for the regression / promotion gates
+        mlflow.set_tag("stage", "challenger")
+        logger.info("Run tagged stage=challenger")
 
     # extract info from run
     run_id = run.info.run_id
