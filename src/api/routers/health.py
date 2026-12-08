@@ -1,7 +1,10 @@
 from fastapi import APIRouter,status,HTTPException
 from src.api.schemas import AppHealthResponse,DependencyHealthResponse
+from langchain_ollama import ChatOllama
 from src.app.clients import llm
 from src.app.vector_store import get_retriever
+
+llm = ChatOllama(model='gemma4:31b-cloud')
 
 router = APIRouter(prefix="/health",tags=["health"])
 
@@ -39,6 +42,8 @@ def dependency_health()->DependencyHealthResponse:
         retriever_health=retriever_health,
         retriever_error=retriever_error
     )
+
+
 
     
     

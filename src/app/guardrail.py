@@ -100,7 +100,7 @@ VALID_TOPICS = [
     "AI News", "Tech", "AI Engineer", "Code", "Python",
 ]
 
-jail_break = DetectJailbreak(threshold=0.6,on_fail='exception')
+jail_break = DetectJailbreak(threshold=0.9,on_fail='exception')
 gibberish = GibberishText(threshold=0.5, validation_method='sentence',on_fail='refrain')
 pii_detection = GuardrailsPII(entities=PII_ENTITIES,on_fail='fix')
 on_topic = OnTopic(threshold=0.7,valid_topics=VALID_TOPICS,on_fail='exception')

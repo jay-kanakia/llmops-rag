@@ -2,6 +2,7 @@ from dotenv import load_dotenv
 from pathlib import Path
 
 from langchain_openai import ChatOpenAI,OpenAIEmbeddings
+from langchain_ollama import ChatOllama,OllamaEmbeddings
 from langchain_community.document_loaders import DirectoryLoader,TextLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_chroma import Chroma
@@ -35,6 +36,9 @@ VECTOR_STORE_DIR = ROOT_DIR/"saved_embeddings"
 # Selecting llm and embedder
 llm = ChatOpenAI(model=app_configs.llm)
 embedder = OpenAIEmbeddings(model=app_configs.embedder_model,dimensions=app_configs.embedder_dimensions)
+
+#llm = ChatOllama(model='gpt-oss:120b-cloud')
+#embedder = OllamaEmbeddings(model='nomic-embed-text:latest',dimensions=768)
 
 chunk_size = app_configs.chunk_size
 chunk_overlap = app_configs.chunk_overlap

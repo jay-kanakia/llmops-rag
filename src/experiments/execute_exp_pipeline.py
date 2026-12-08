@@ -19,7 +19,7 @@ from utils.mlflow_utils import log_run_info
 
 load_dotenv()
 
-ROOT_DIR = Path(__file__).parent
+ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 
 langfuse = get_client()
 

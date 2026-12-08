@@ -4,7 +4,8 @@ from collections.abc import Iterator
 from pathlib import Path
 
 from src.api.schemas import ChatRequest,UploadedFilesResponse
-from src.app.rag_workflow_guardrail import graph
+#from src.app.rag_workflow_guardrail import graph
+from src.app.rag_workflow import graph
 from src.app.clients import logger
 from src.app.vector_store import vs,app_config
 
@@ -18,8 +19,8 @@ def stream_reponse(text:str)->Iterator[str]:
 
 def natural_sort_key(filenames:str)->list[int | str]:
 
-    part = re.split(r"(\d+)",filenames)
-    return int(part) if part.isdigit() else part
+    parts = re.split(r"(\d+)",filenames)
+    return [int(part) if part.isdigit() else part for part in parts]
 
 router = APIRouter(prefix="/chat",tags=["chat"])
 

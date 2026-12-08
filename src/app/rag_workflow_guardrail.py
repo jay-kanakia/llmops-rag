@@ -12,6 +12,9 @@ from src.app.clients import llm,app_config,logger
 from src.app.guardrail import validate_input,validate_retrieval,validate_output
 from src.app.vector_store import get_retriever
 
+# from langchain_ollama import ChatOllama,OllamaEmbeddings
+# llm = ChatOllama(model='gpt-oss:120b-cloud')
+
 langfuse = get_client()
 system_prompt = langfuse.get_prompt(
         name="rag_app_system_prompt",
@@ -45,10 +48,10 @@ def retrieve(state : GuardrailRAGState)->dict:
 
     query = state['query']
     retriever = get_retriever()
-    retrived_docs = retriever.invoke(query)
-    context = "\n".join([doc.page_content for doc in retrived_docs])
+    retrieved_docs = retriever.invoke(query)
+    context = "\n".join([doc.page_content for doc in retrieved_docs])
 
-    return {'retrived_docs':retrived_docs,'context':context}
+    return {'retrieved_docs':retrieved_docs,'context':context}
 
 def augmentation(state:GuardrailRAGState)->dict:
 
@@ -209,7 +212,8 @@ graph_builder.add_edge('retrieve','retrieval_guardrail_node')
 graph_builder.add_conditional_edges('retrieval_guardrail_node',guardrail_router,
                                     {'ok':'augmentation','exception':'error_fallback_node','refrain':'soft_fallback_node'})
 graph_builder.add_edge('augmentation','generation')
-graph_builder.add_conditional_edges('generation',guardrail_router,
+graph_builder.add_edge('generation','output_guardrail_node')
+graph_builder.add_conditional_edges('output_guardrail_node',guardrail_router,
                                      {'ok':END,'exception':'error_fallback_node','refrain':'soft_fallback_node'})
 graph_builder.add_edge('error_fallback_node',END)
 graph_builder.add_edge('soft_fallback_node',END)

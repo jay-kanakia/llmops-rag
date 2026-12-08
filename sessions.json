@@ -1,0 +1,202 @@
+{
+  "a7e7e4e4-6e8d-42b4-a787-0fbf2b423c39": {
+    "id": "a7e7e4e4-6e8d-42b4-a787-0fbf2b423c39",
+    "name": "New Session",
+    "created_at": "2026-11-04T22:57:58.257856",
+    "is_named": true,
+    "messages": [
+      {
+        "role": "user",
+        "content": "what is LLMops vs MLops"
+      },
+      {
+        "role": "assistant",
+        "content": "Something went wrong while processing your request and it could not be completed safely. Please try again in a moment. "
+      },
+      {
+        "role": "user",
+        "content": "what is LLMops vs MLops?"
+      },
+      {
+        "role": "assistant",
+        "content": "Something went wrong while processing your request and it could not be completed safely. Please try again in a moment. "
+      }
+    ]
+  },
+  "963d453e-0f85-4ebd-9acd-f9b4a7f968ce": {
+    "id": "963d453e-0f85-4ebd-9acd-f9b4a7f968ce",
+    "name": "New Session",
+    "created_at": "2026-11-04T23:08:50.339894",
+    "is_named": true,
+    "messages": [
+      {
+        "role": "user",
+        "content": "what is MLOPs?"
+      },
+      {
+        "role": "assistant",
+        "content": "Something went wrong while processing your request and it could not be completed safely. Please try again in a moment. "
+      },
+      {
+        "role": "user",
+        "content": "what is MLOPs?"
+      },
+      {
+        "role": "assistant",
+        "content": "Something went wrong while processing your request and it could not be completed safely. Please try again in a moment. "
+      },
+      {
+        "role": "user",
+        "content": "what is MLOPs?"
+      },
+      {
+        "role": "assistant",
+        "content": "I couldn't produce a fully reliable answer to that question. Could you rephrase it or ask something more specific? "
+      },
+      {
+        "role": "user",
+        "content": "what is MLOPs?"
+      },
+      {
+        "role": "assistant",
+        "content": "The provided text does not give a specific definition of ML Ops, but it mentions that the field of ML Ops catered to the machine learning and deep learning branch and that its pipeline includes artifacts, a model pipeline, a data pipeline, and versioning for training and evaluating a model. "
+      },
+      {
+        "role": "user",
+        "content": "what is LLMOps?"
+      },
+      {
+        "role": "assistant",
+        "content": "Based on the provided text, LLMOps (which stands for Large Language Model Operations) is defined in the following ways:\n\n*   It consists of the practices and tools for developing, deploying, and managing LLMs in production, addressing fine-tuning, prompt engineering, evaluation, and AI governance.\n*   It refers to the specialized practices and workflows that speed the development, deployment, and management of AI models throughout their complete life cycle.\n*   Its operations include data preprocessing, language model training, monitoring, fine-tuning, and deployment. "
+      }
+    ]
+  },
+  "a6464814-1518-4d06-97cf-2c1773754a83": {
+    "id": "a6464814-1518-4d06-97cf-2c1773754a83",
+    "name": "New Session",
+    "created_at": "2026-11-04T23:25:40.136246",
+    "is_named": true,
+    "messages": [
+      {
+        "role": "user",
+        "content": "What is online vs offline evals?"
+      },
+      {
+        "role": "assistant",
+        "content": "The differences between offline and online evals are as follows:\n\n*   **Timing and Deployment:** Offline eval happens before deployment, while online eval happens after deployment on live production traffic as real users interact with the system.\n*   **Data and Answer Keys:** Offline eval uses a fixed, anticipated \"golden data set\" with an answer key. Online eval works without a golden data set or answer key, working instead on live production traffic where answers must be estimated on the go.\n*   **Input:** Offline eval uses anticipated inputs created in the golden data set, whereas online eval inputs cannot be anticipated; anything can come.\n*   **Purpose and Detection:** Offline eval is best used for gating (pushing code if it's above a threshold) and catching regressions. Online eval is used for drift detection and catching surprises or emergent bugs to ensure the software keeps running properly in the real world.\n*   **Cost and Speed:** Offline eval is fast, cheap, and repeatable because it runs on a small data set. Online eval can be costly because it may involve a very large scale (e.g., 50,000 conversations a day), which is why sampling techniques are used to reduce costs.\n*   **Relationship:** They are not rivals or replacements for one another; they are complementary and always work together. "
+      },
+      {
+        "role": "user",
+        "content": "what is contextual relevancy and how can it be improved?"
+      },
+      {
+        "role": "assistant",
+        "content": "Contextual relevancy can be viewed through several aspects:\n*   How many of the right documents you can fetch from a vector database.\n*   Whether the documents brought were useful.\n*   Whether the documents were properly ranked.\n\nIt can be improved by the developer because the retriever output quality can be changed using different configurations. "
+      },
+      {
+        "role": "user",
+        "content": "what are the ways to improve it?"
+      },
+      {
+        "role": "assistant",
+        "content": "Depending on the context, there are different ways to improve:\n\n**Improving a system:**\n* Fix the system prompt (for example, if it is confused between billing and technical).\n* Change the model (e.g., if a low parameter or open source model is unable to perform the task).\n* Analyze the system using evaluation results and tweak the prompt or change the model, then trigger the evaluation again.\n\n**Improving questions:**\n* Tune the questions to increase complexity (e.g., instead of a straight question, ask to explain steps or chemical equations).\n* Evolve the questions to make them multi-aspect and multi-dimensional to cover different aspects.\n* Design questions to judge different skills, such as reasoning power or aptitude. "
+      },
+      {
+        "role": "user",
+        "content": "what is photosyntesis?"
+      },
+      {
+        "role": "assistant",
+        "content": "I don't know. "
+      },
+      {
+        "role": "user",
+        "content": "who won the match today?"
+      },
+      {
+        "role": "assistant",
+        "content": "I don't know. "
+      },
+      {
+        "role": "user",
+        "content": "hello"
+      },
+      {
+        "role": "assistant",
+        "content": "Could not reach the backend: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries exceeded with url: /chat (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8000): Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it\"))"
+      },
+      {
+        "role": "user",
+        "content": "hello"
+      },
+      {
+        "role": "assistant",
+        "content": "Could not reach the backend: 500 Server Error: Internal Server Error for url: http://127.0.0.1:8000/chat"
+      },
+      {
+        "role": "user",
+        "content": "hello"
+      },
+      {
+        "role": "assistant",
+        "content": "Could not reach the backend: 500 Server Error: Internal Server Error for url: http://127.0.0.1:8000/chat"
+      },
+      {
+        "role": "user",
+        "content": "what is llm evals?"
+      },
+      {
+        "role": "assistant",
+        "content": "Could not reach the backend: 500 Server Error: Internal Server Error for url: http://127.0.0.1:8000/chat"
+      },
+      {
+        "role": "user",
+        "content": "hello"
+      },
+      {
+        "role": "assistant",
+        "content": "Could not reach the backend: 500 Server Error: Internal Server Error for url: http://127.0.0.1:8000/chat"
+      },
+      {
+        "role": "user",
+        "content": "hello"
+      },
+      {
+        "role": "assistant",
+        "content": "Could not reach the backend: 500 Server Error: Internal Server Error for url: http://127.0.0.1:8000/chat"
+      },
+      {
+        "role": "user",
+        "content": "hii"
+      },
+      {
+        "role": "assistant",
+        "content": "Could not reach the backend: 500 Server Error: Internal Server Error for url: http://127.0.0.1:8000/chat"
+      },
+      {
+        "role": "user",
+        "content": "hello"
+      },
+      {
+        "role": "assistant",
+        "content": "Hello! How can I help you today? "
+      },
+      {
+        "role": "user",
+        "content": "what is llm evals?"
+      },
+      {
+        "role": "assistant",
+        "content": "LLM evals are systematic, repeatable tests used to judge an LLM or an LLM-powered system. They refer to the complete testing setup (not just metrics) created to evaluate models or applications against clear criteria.\n\nKey points from the context:\n- They are more than metrics \u2014 they are the whole testing framework.\n- Two informal types:\n  - Model evals: tests that evaluate the LLM itself (benchmarks, AI governance checks such as alignment with human values, non-toxicity, helpfulness, absence of bias, no secret/data leakage).\n  - Application evals: tests that evaluate LLM-based applications (how the LLM performs within a specific application).\n- The terms \"model eval\" and \"application eval\" were coined by the speaker and are not official terminology. "
+      },
+      {
+        "role": "user",
+        "content": "who won the ipl 2026?"
+      },
+      {
+        "role": "assistant",
+        "content": "I don't know. "
+      }
+    ]
+  }
+}
