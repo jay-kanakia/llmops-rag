@@ -1,24 +1,14 @@
 [project]
 name = "llmops-rag"
 version = "0.1.0"
-description = "Add your description here"
+description = "LLMOps RAG application with evaluation gates, MLflow tracking, and FastAPI/Streamlit serving"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.10,<3.13"
 dependencies = [
     "chromadb>=1.5.9",
     "dagshub>=0.7.3",
     "deepeval>=4.3.1",
-    "fastapi>=0.162.0",
-    "guardrails-ai>=0.11.0",
-    "guardrails-ai-bias-check>=0.3.1",
-    "guardrails-ai-detect-jailbreak>=0.1.6",
-    "guardrails-ai-gibberish-text>=0.0.2",
-    "guardrails-ai-guardrails-pii>=1.0.8",
-    "guardrails-ai-prompt-injection-detector>=0.0.2",
-    "guardrails-ai-provenance-embeddings>=0.0.2",
-    "guardrails-ai-reading-time>=0.1.0",
-    "guardrails-ai-redundant-sentences>=0.1.0",
-    "guardrails-ai-relevancy-evaluator>=0.1.0",
+    "fastapi[standard]>=0.162.0",
     "ipykernel>=7.3.0",
     "langchain>=1.4.6",
     "langchain-chroma>=1.1.0",
@@ -32,6 +22,55 @@ dependencies = [
     "mlflow>=3.17.2",
     "ollama>=0.6.3",
     "onnxruntime<1.24.0",
+    "pytest>=9.1.1",
     "python-dotenv>=1.2.4",
+    "requests>=2.34.2",
     "streamlit>=1.65.0",
+]
+
+# Heavy guardrails stack (torch, transformers, presidio) is isolated in an optional group.
+# Installed automatically locally & in CI via `default-groups`, but skipped in Docker
+# via `uv sync --frozen --no-default-groups` to keep the API container small.
+[dependency-groups]
+guardrails = [
+    "guardrails-ai>=0.11.0",
+    "guardrails-ai-bias-check>=0.3.1",
+    "guardrails-ai-detect-jailbreak>=0.1.6",
+    "guardrails-ai-gibberish-text>=0.0.2",
+    "guardrails-ai-guardrails-pii>=1.0.8",
+    "guardrails-ai-prompt-injection-detector>=0.0.2",
+    "guardrails-ai-provenance-embeddings>=0.0.2",
+    "guardrails-ai-reading-time>=0.1.0",
+    "guardrails-ai-redundant-sentences>=0.1.0",
+    "guardrails-ai-relevancy-evaluator>=0.1.0",
+]
+
+
+[tool.uv]
+default-groups = ["guardrails"]
+
+# Force CPU-only PyTorch so `uv sync` doesn't download ~5 GB of NVIDIA CUDA wheels.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://pytorch.org"
+explicit = true
+
+# Registers local folders as installable Python packages to prevent ModuleNotFoundError.
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = [
+    "src/api",
+    "src/app",
+    "src/config",
+    "src/data",
+    "src/evals",
+    "src/experiments",
+    "src/frontend",
+    "utils",
 ]

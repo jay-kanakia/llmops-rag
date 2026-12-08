@@ -31,7 +31,7 @@ def get_retriever():
     return retriever
 
 def chunk_hash(content:str)->str:
-    hashlib.sha3_256(content.encode('utf-8')).hexdigest()[:16]
+    return hashlib.sha3_256(content.encode('utf-8')).hexdigest()[:16]
 
 # load and update the database
 def upsert_document(chunk_size:int,chunk_overlap:int):

@@ -9,7 +9,7 @@ from src.app.vector_store import (
     upsert_document,
     vs,
 )
-from utils.transcripts_utils import clean_transcripts
+from utils.transcripts_utils import clean_and_save_transcripts
 
 from src.api.schemas import ChunkCountResponse, TranscriptSyncResponse
 from src.api.security import require_admin_key
@@ -44,7 +44,7 @@ def sync_transcripts() -> TranscriptSyncResponse:
     # the sole entry point for data-mutating ingestion. src/app/vector_store.py
     # never calls it on import, and neither does the RAG graph.
     try:
-        clean_transcripts(RAW_TRANSCRIPTS_DIR, PROCESSED_TRANSCRIPT_DIR)
+        clean_and_save_transcripts(RAW_TRANSCRIPTS_DIR, PROCESSED_TRANSCRIPT_DIR)
         stats = upsert_document(chunk_size, chunk_overlap)
     except Exception as e:
         logger.error(f"[vector-store] failed to sync transcripts: {e}")

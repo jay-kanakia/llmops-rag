@@ -1,7 +1,7 @@
 from fastapi import APIRouter,Depends,status,HTTPException
 from langchain_core.documents import Document
 from src.app.rag_workflow import graph as plain_graph
-from src.app.rag_workflow_guardrail import graph as guardrail_graph
+#from src.app.rag_workflow_guardrail import graph as guardrail_graph
 from src.app.clients import logger
 
 from src.api.security import require_admin_key
@@ -12,11 +12,17 @@ from src.api.schemas import (
     ChatRequest
 )
 
+# Optional import: guardrails is excluded in the slim Docker image (--no-default-groups)
+try:
+    from src.app.rag_workflow_guardrail import graph as guardrail_graph
+except ImportError:
+    guardrail_graph = None
+
 router = APIRouter(prefix="/internal/debug",tags=['debug'],dependencies=[Depends(require_admin_key)])
 
 def _serialize_docs(docs:list[Document] | None)->list[SerializedDocument]:
     return [
-        SerializedDocument(page_content=d.page_content,metadata=d.metadat) for d in (docs or [])
+        SerializedDocument(page_content=d.page_content,metadata=d.metadata) for d in (docs or [])
     ]
 
 def _common_state(state:dict)->dict:
@@ -45,19 +51,23 @@ def debug_rag(request:ChatRequest)->DebugRAGStateResponse:
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to run the RAG graph"
         ) from e 
-    return DebugRAGStateResponse(**_common_state)
+    return DebugRAGStateResponse(**_common_state(state=result))
 
-@router.post('rag_with_guardrails',response_model=DebugGuardrailedRAGStateResponse)
-def debug_rag_with_guardrails(request:ChatRequest)->DebugGuardrailedRAGStateResponse:
-    # Runs the guardrailed graph (the one the /chat endpoint serves) and returns
-    # its complete final state, including the guardrail status/stage/message.
+@router.post("/rag_with_guardrails", response_model=DebugGuardrailedRAGStateResponse)
+def debug_rag_with_guardrails(request: ChatRequest) -> DebugGuardrailedRAGStateResponse:
+    # Runs the guardrailed graph if installed; returns 501 in slim Docker builds.
+    if guardrail_graph is None:
+        raise HTTPException(
+            status_code=status.HTTP_501_NOT_IMPLEMENTED,
+            detail="Guardrails are not installed in this container build.",
+        )
     try:
-        result = guardrail_graph.invoke({'query' : request.query})
+        result = guardrail_graph.invoke({"query": request.query})
     except Exception as e:
-        logger.error(f"[debug] guardrailed graph invocation failed {e}")
+        logger.error(f"[debug] guardrailed graph invocation failed: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to run the guardrailed RAG graph"
+            detail="Failed to run the guardrailed RAG graph",
         ) from e
     return DebugGuardrailedRAGStateResponse(
         **_common_state(state=result),
