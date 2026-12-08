@@ -32,7 +32,7 @@ jobs:
       DAGSHUB_USER_TOKEN: ${{ secrets.DAGSHUB_USER_TOKEN }}
       LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
       LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
-      LANGFUSE_BASE_URL: ${{ secrets.LANGFUSE_BASE_URL }}
+      LANGFUSE_BASE_URL: ${{ vars.LANGFUSE_BASE_URL }}
       DEEPEVAL_TELEMETRY_OPT_OUT: "YES" # No interactive prompt / phone-home from DeepEval in CI.
     steps:
       - name: Checkout repository
