@@ -61,9 +61,9 @@ def get_metric_info(run_id:str):
 
     return metric_info
 
-def find_runs_by_stage(experiment_id:str,stage_name:str)->list:
+def find_runs_by_stage(experiment_id:list[str],stage_name:str)->list:
     """Every run in the experiment currently carrying `stage=<stage_name>`."""
-    return mlflow.search_runs(experiment_ids=experiment_id,
+    return mlflow.search_runs(experiment_ids=[experiment_id],
                    filter_string=f"tags.{STAGE_TAG} = '{stage_name}'",
                    output_format='list')
 
@@ -84,7 +84,7 @@ def set_stage(run_id:str,stage_name:str)->None:
 def clear_stage(run_id:str)->None:
     """Remove the `stage` tag from a run; a missing tag is not an error."""
     try:
-        MlflowClient.delete_tag(run_id=run_id,key=STAGE_TAG)
+        MlflowClient().delete_tag(run_id=run_id,key=STAGE_TAG)
     except MlflowException:
         pass
 
@@ -97,8 +97,8 @@ def demote_stale_challengers(experiment_id:str)->int:
 
 def promote_challenger(experiment_id:str)->tuple[str,str]:
     """Swap: reigning champion -> archived, challenger -> champion. Returns (old_id, new_id)."""
-    challenger = find_runs_by_stage(experiment_id,CHALLENGER)
-    champion = find_runs_by_stage(experiment_id,CHAMPION)
+    challenger = get_run_by_stage(experiment_id,CHALLENGER)
+    champion = get_run_by_stage(experiment_id,CHAMPION)
 
     set_stage(run_id=challenger.info.run_id,stage_name=CHAMPION)
     set_stage(run_id=champion.info.run_id,stage_name=ARCHIVED)
@@ -131,8 +131,8 @@ if __name__ == "__main__":
 
     experiment_id = mlflow.get_experiment_by_name(name="rag_app").experiment_id
 
-    searched_runs = get_metrics_from_run(experiment_id=experiment_id,tag_name="noise_threshold")
-    print(searched_runs)
+    # searched_runs = get_metrics_from_run(experiment_id=experiment_id,tag_name="noise_threshold")
+    # print(searched_runs)
 
 
 
