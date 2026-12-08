@@ -129,7 +129,7 @@ jobs:
         run: uv run pytest tests/test_promotion.py -v 
 
       - name: Reject challenger on promotion failure
-        if: always() && steps.promotion.outcome='failure'
+        if: always() && steps.promotion.outcome == 'failure'
         run: uv run python reject_challenger.py
 
   promote:
