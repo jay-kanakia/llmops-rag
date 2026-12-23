@@ -27,7 +27,7 @@ jobs:
   build-and-push:
     name: Build & push images to ECR
     runs-on: ubuntu-latest
-    if: github.event_name == "workflow_dispatch" || github.event.workflow_run.conclusion == "success"
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     timeout-minutes: 30 # Guardrail against hung Docker builds or slow registry pushes.
     steps:
       - name: Checkout the promoted commit
