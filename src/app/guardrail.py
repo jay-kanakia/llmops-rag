@@ -44,7 +44,7 @@ class OnTopic(Validator):
         self.threshold = threshold
 
         # Initialize LLM chain
-        self.llm = ChatOpenAI(model="gpt-5-mini", temperature=0).with_structured_output(
+        self.llm = ChatOpenAI(model="gpt-6-luna").with_structured_output(
             schema=TopicResult
         )
         self.prompt = PromptTemplate.from_template(
@@ -108,7 +108,7 @@ class LLMJailbreak(Validator):
         super().__init__(on_fail=on_fail, threshold=threshold)
         self.threshold = threshold
 
-        self.llm = ChatOpenAI(model="gpt-5-mini", temperature=0).with_structured_output(
+        self.llm = ChatOpenAI(model="gpt-6-luna").with_structured_output(
             schema=JailbreakResult
         )
         self.prompt = PromptTemplate.from_template(
@@ -172,7 +172,7 @@ class LLMPII(Validator):
         super().__init__(on_fail=on_fail, entities=entities)
         self.entities = entities
 
-        self.llm = ChatOpenAI(model="gpt-5-mini", temperature=0).with_structured_output(
+        self.llm = ChatOpenAI(model="gpt-6-luna").with_structured_output(
             schema=PIIResult
         )
         self.prompt = PromptTemplate.from_template(
@@ -240,7 +240,7 @@ async def validate_input(query: str) -> ValidationOutcome:
 # --- Layer 2: retrieval guardrails (retrieved context, before augmentation)
 
 retrieval_guard = AsyncGuard().use(
-    PromptInjectionDetector(llm_callable="gpt-5-mini", on_fail="exception")
+    PromptInjectionDetector(llm_callable="gpt-6-luna", on_fail="exception")
 )
 
 
@@ -252,7 +252,7 @@ async def validate_retrieval(context: str) -> ValidationOutcome:
 
 output_guard = AsyncGuard().use(
     ReadingTime(reading_time=3, on_fail="noop"),
-    RelevancyEvaluator(llm_callable="gpt-5-mini", on_fail="refrain"),
+    RelevancyEvaluator(llm_callable="gpt-6-luna", on_fail="refrain"),
 )
 
 

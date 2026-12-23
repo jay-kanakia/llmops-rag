@@ -1,7 +1,7 @@
 # application parameters
 rag_app:
   prompt_label: "baseline"
-  llm: "gpt-5-mini"
+  llm: "gpt-6.1-terra"
   embedder_model: "text-embedding-3-small"
   embedder_dimensions: 1024
   chunk_size: 251
