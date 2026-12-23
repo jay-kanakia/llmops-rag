@@ -3,7 +3,7 @@ name = "llmops-rag"
 version = "0.1.0"
 description = "LLMOps RAG application with evaluation gates, MLflow tracking, and FastAPI/Streamlit serving"
 readme = "README.md"
-requires-python = ">=3.10,<3.13"
+requires-python = ">=3.12,<3.13"
 dependencies = [
     "chromadb>=1.5.9",
     "dagshub>=0.7.3",
@@ -12,6 +12,7 @@ dependencies = [
     "ipykernel>=7.3.0",
     "langchain>=1.4.6",
     "langchain-chroma>=1.1.0",
+    "langchain-classic>=1.0.8",
     "langchain-community>=0.4.2",
     "langchain-core>=1.6.12",
     "langchain-ollama>=1.1.0",
@@ -26,11 +27,11 @@ dependencies = [
     "python-dotenv>=1.2.4",
     "requests>=2.34.2",
     "streamlit>=1.65.0",
+    "uvicorn[standard]>=0.49.0",
 ]
 
-# Heavy guardrails stack (torch, transformers, presidio) is isolated in an optional group.
-# Installed automatically locally & in CI via `default-groups`, but skipped in Docker
-# via `uv sync --frozen --no-default-groups` to keep the API container small.
+# Pure-LLM guardrails stack (no local ML models). Installed locally, in CI,
+# and in Docker via `default-groups` so `/chat` serves the guardrailed graph.
 [dependency-groups]
 guardrails = [
     "guardrails-ai>=0.11.0",
@@ -39,11 +40,10 @@ guardrails = [
     "guardrails-ai-relevancy-evaluator>=0.1.0",
 ]
 
-
 [tool.uv]
 default-groups = ["guardrails"]
 
-# Force CPU-only PyTorch so `uv sync` doesn't download ~5 GB of NVIDIA CUDA wheels.
+# Force CPU-only PyTorch so Linux Docker/CI builds never download ~3.5 GB of CUDA wheels.
 [tool.uv.sources]
 torch = [{ index = "pytorch-cpu" }]
 
