@@ -1,0 +1,88 @@
+# Packages the champion config as containers once CI promotes it. Fires when
+# "CI-pipeline" finishes: its jobs are a linear needs: chain
+# (experiment -> regression-test -> promotion-test -> promote), so a
+# conclusion of `success` only happens when both gates passed AND
+# promote_challenger.py ran -- a rejected challenger fails an earlier job and
+# the whole run's conclusion becomes `failure`. workflow_dispatch is a manual
+# escape hatch to test this workflow without waiting on a full CI run.
+
+name: CD Pipeline
+
+on:
+  workflow_run:
+    # Must match the `name:` field of the upstream CI workflow, not just the filename.
+    workflows: ["CI-pipeline"]
+    types: completed # Runs after CI finishes (success, failure, or cancelled); filtered by job `if:`.
+  workflow_dispatch: # Allows manual runs from the GitHub Actions UI.
+
+permissions:
+  contents: read # Least-privilege token: only needs to read repo code for checkout.
+
+env:
+  AWS_REGION: ap-south-1 # Target AWS region (Mumbai).
+  ECR_API_REPOSITORY: rag-api # ECR repo name for the backend API container.
+  ECR_FRONTEND_REPOSITORY: rag-frontend # ECR repo name for the frontend container.
+
+jobs:
+  build-and-push:
+    name: Build & push images to ECR
+    runs-on: ubuntu-latest
+    if: github.event_name == "workflow_dispatch" || github.event.workflow_run.conclusion == "success"
+    timeout-minutes: 30 # Guardrail against hung Docker builds or slow registry pushes.
+    steps:
+      - name: Checkout the promoted commit
+        uses: actions/checkout@v7
+        with:
+          # Use the commit that triggered the CI run; fall back to current SHA on manual dispatch.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr # Exposes `registry` output used to construct image tags below.
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Ensure ECR repositories exist
+        run: |
+          for repo in "$ECR_API_REPOSITORY" "$ECR_FRONTEND_REPOSITORY"; do
+            # Create the repo on first run if it doesn't already exist; suppress noise on success.
+            aws ecr describe-repositories --repository-names "$repo" --region "$AWS_REGION" >/dev/null 2>&1 \
+              || aws ecr create-repository --repository-name "$repo" --region "$AWS_REGION"
+          done
+
+      - name: Setup Docker buildx
+        uses: docker/setup-buildx-action@v3 # Enables BuildKit features like `--mount=type=secret`.
+
+      - name: Resolve image tag
+        id: vars # Exposes `sha` output for both build-and-push steps.
+        run: echo "sha=${{ github.event.workflow_run.head_sha || github.sha }}" >> "$GITHUB_OUTPUT"
+
+      - name: Build & push API image
+        uses: docker/build-push-action@v6
+        with:
+          context: . # Repo root so Dockerfile can copy shared modules and configs.
+          file: docker/Dockerfile.api
+          push: true # Push directly to ECR after building.
+          secrets: |
+            # Mounted only during build via BuildKit; never persisted in image layers.
+            openai_api_key=${{ secrets.OPENAI_API_KEY }}
+          tags: |
+            # Immutable commit tag for traceability/rollbacks + moving latest pointer.
+            ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_API_REPOSITORY }}:${{ steps.vars.outputs.sha }}
+            ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_API_REPOSITORY }}:latest
+
+      - name: Build & push frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile.frontend
+          push: true
+          # Frontend doesn't need the OpenAI build secret.
+          tags: |
+            ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_FRONTEND_REPOSITORY }}:${{ steps.vars.outputs.sha }}
+            ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_FRONTEND_REPOSITORY }}:latest
