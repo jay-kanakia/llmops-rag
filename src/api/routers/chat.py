@@ -4,8 +4,8 @@ from collections.abc import Iterator
 from pathlib import Path
 
 from src.api.schemas import ChatRequest,UploadedFilesResponse
-#from src.app.rag_workflow_guardrail import graph
-from src.app.rag_workflow import graph
+from src.app.rag_workflow_guardrail import graph
+#from src.app.rag_workflow import graph
 from src.app.clients import logger
 from src.app.vector_store import vs,app_config
 
