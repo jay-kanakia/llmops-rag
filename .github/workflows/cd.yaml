@@ -68,11 +68,11 @@ jobs:
           context: . # Repo root so Dockerfile can copy shared modules and configs.
           file: docker/Dockerfile.api
           push: true # Push directly to ECR after building.
+          # Mounted only during build via BuildKit; never persisted in image layers.
           secrets: |
-            # Mounted only during build via BuildKit; never persisted in image layers.
             openai_api_key=${{ secrets.OPENAI_API_KEY }}
+          # Immutable commit tag for traceability/rollbacks + moving latest pointer.
           tags: |
-            # Immutable commit tag for traceability/rollbacks + moving latest pointer.
             ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_API_REPOSITORY }}:${{ steps.vars.outputs.sha }}
             ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_API_REPOSITORY }}:latest
 
