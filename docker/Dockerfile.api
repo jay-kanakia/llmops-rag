@@ -18,7 +18,7 @@ ENV UV_PROJECT_ENVIRONMENT=/app/.venv \
 # graph. The cache mount keeps the wheel download cache out of every image layer.
 COPY pyproject.toml uv.lock ./
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --frozen --no-install-project
+    uv sync --frozen --no-install-project --no-default-groups
 
 # Serving code only (no experiment / eval / test code).
 COPY src/api ./src/api
