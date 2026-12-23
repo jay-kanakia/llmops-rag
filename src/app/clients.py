@@ -21,4 +21,4 @@ logger.addHandler(console_handler)
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 
-llm = ChatOpenAI(model=app_config.llm,temperature=0)
+llm = ChatOpenAI(model=app_config.llm)
