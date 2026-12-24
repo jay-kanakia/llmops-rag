@@ -4,7 +4,7 @@ from langchain_ollama import ChatOllama
 from src.app.clients import llm
 from src.app.vector_store import get_retriever
 
-llm = ChatOllama(model='gemma4:31b-cloud')
+llm = llm
 
 router = APIRouter(prefix="/health",tags=["health"])
 
