@@ -39,10 +39,10 @@ def persist_chat(session_id:str)->None:
 def generate_session_name(first_msg:str)->str:
     try:
         result = _rename_llm.invoke(
-            ('system',"Generate a concise 3-5 word title for a chat session "
+            [('system',"Generate a concise 3-5 word title for a chat session "
                         "based on the user's first question. Return only the "
                         "title, no punctuation at the end, no quotes."),
-            ('user',first_msg[:500])
+            ('user',first_msg[:500])]
         )
         return result.content.strip()
 
@@ -220,7 +220,7 @@ if prompt := st.chat_input("Ask your doubt…"):
     with st.chat_message("assistant"):
         status = st.status("Generating response…", expanded=False)
         try:
-            response_text = st.write_stream(stream_chat(prompt))
+            response_text = st.write_stream(stream_chat(prompt,active_sid))
             status.update(label="Response generated", state="complete")
         except requests.exceptions.RequestException as e:
             response_text = f"Could not reach the backend: {e}"
