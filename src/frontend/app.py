@@ -9,7 +9,7 @@ from datetime import datetime
 from dotenv import load_dotenv
 
 #from src.frontend.api_client import check_dependency_health, list_uploaded_files, stream_chat
-from api_client import check_dependency_health, list_uploaded_files, stream_chat
+from src.frontend.api_client import check_dependency_health, list_uploaded_files, stream_chat
 
 load_dotenv()
 
