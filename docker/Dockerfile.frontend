@@ -9,7 +9,7 @@ RUN pip install --no-cache-dir \
       python-dotenv==1.2.2
 
 COPY src/frontend ./src/frontend
-ENV PYTHONPATH=/app/src
+ENV PYTHONPATH=/app
 
 EXPOSE 8501
 CMD ["streamlit", "run", "src/frontend/app.py", \
